@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Saz</title>
+<style>
+body{margin:0;background:#2b1608;color:#fff;font-family:sans-serif;text-align:center}
+h1{margin:14px}
+.saz{margin:10px;background:linear-gradient(#8b4a1f,#5c2d10);border-radius:20px;padding:14px}
+.tel{display:flex;gap:6px;margin:12px 0}
+.perde{flex:1;height:74px;border:0;border-radius:12px;background:#f3d2a2;font-size:15px;font-weight:bold}
+.perde:active{background:#ffb347}
+p{opacity:.8}
+</style>
+</head>
+<body>
+<h1>🪕 Saz</h1>
+<p>Perdelere dokun, kaydırarak da çalabilirsin</p>
+<div class="saz" id="saz"></div>
+<script>
+let ctx;
+const teller=[
+ {ad:"Alt La",frekans:220},
+ {ad:"Orta Re",frekans:146.83},
+ {ad:"Üst Sol",frekans:196}
+];
+const perdeler=[0,1,3,5,7,8,10,12];
+function cal(f){
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ctx.createOscillator(), g=ctx.createGain(), filtre=ctx.createBiquadFilter();
+ o.type="triangle"; o.frequency.value=f;
+ filtre.type="lowpass"; filtre.frequency.value=2800;
+ g.gain.setValueAtTime(.45,ctx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.6);
+ o.connect(filtre); filtre.connect(g); g.connect(ctx.destination);
+ o.start(); o.stop(ctx.currentTime+1.6);
+}
+const alan=document.getElementById("saz");
+teller.forEach(t=>{
+ const satir=document.createElement("div"); satir.className="tel";
+ perdeler.forEach((p,i)=>{
+  const b=document.createElement("button"); b.className="perde"; b.textContent=i;
+  const f=t.frekans*Math.pow(2,p/12);
+  b.addEventListener("pointerdown",()=>cal(f));
+  b.addEventListener("pointerenter",e=>{if(e.buttons)cal(f)});
+  satir.appendChild(b);
+ });
+ alan.appendChild(satir);
+});
+</script>
+</body>
+</html>
