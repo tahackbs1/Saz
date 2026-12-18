@@ -27,29 +27,47 @@ const teller=[
  {ad:"Sol",frekans:196,notalar:["Sol","Lab","Sib","Do","Re","Mib","Fa","Sol"]}
 ];
 const perdeler=[0,1,3,5,7,8,10,12];
-function cal(f){
- ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
- ctx.resume();
- const sr=ctx.sampleRate, sure=2.5;
+function telCal(f,ses){
+ const sr=ctx.sampleRate, sure=2;
  const tampon=ctx.createBuffer(1,sr*sure,sr);
  const veri=tampon.getChannelData(0);
  const N=Math.round(sr/f);
  let halka=new Float32Array(N);
- for(let i=0;i<N;i++) halka[i]=Math.random()*2-1;
+ for(let i=0;i<N;i++) halka[i]=(Math.random()*2-1)*(1-i/N*0.4);
  let idx=0;
  for(let i=0;i<veri.length;i++){
   const simdiki=halka[idx];
   const sonraki=halka[(idx+1)%N];
-  halka[idx]=0.996*0.5*(simdiki+sonraki);
+  halka[idx]=0.992*0.5*(simdiki+sonraki);
   veri[i]=simdiki;
   idx=(idx+1)%N;
  }
  const kaynak=ctx.createBufferSource(); kaynak.buffer=tampon;
- const g=ctx.createGain(); g.gain.value=0.9;
+ const g=ctx.createGain(); g.gain.value=ses;
  const filtre=ctx.createBiquadFilter();
- filtre.type="lowpass"; filtre.frequency.value=3500;
+ filtre.type="highpass"; filtre.frequency.value=180;
  kaynak.connect(filtre); filtre.connect(g); g.connect(ctx.destination);
  kaynak.start();
+}
+function mizrap(){
+ const sr=ctx.sampleRate;
+ const tampon=ctx.createBuffer(1,sr*0.03,sr);
+ const veri=tampon.getChannelData(0);
+ for(let i=0;i<veri.length;i++) veri[i]=(Math.random()*2-1)*(1-i/veri.length);
+ const kaynak=ctx.createBufferSource(); kaynak.buffer=tampon;
+ const filtre=ctx.createBiquadFilter();
+ filtre.type="bandpass"; filtre.frequency.value=4500;
+ const g=ctx.createGain(); g.gain.value=0.35;
+ kaynak.connect(filtre); filtre.connect(g); g.connect(ctx.destination);
+ kaynak.start();
+}
+function cal(f){
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+ ctx.resume();
+ mizrap();
+ telCal(f,0.55);
+ telCal(f*1.003,0.45);
+ telCal(f*2,0.22);
 }
 const alan=document.getElementById("saz");
 teller.forEach(t=>{
